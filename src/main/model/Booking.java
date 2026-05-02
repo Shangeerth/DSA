@@ -1,0 +1,52 @@
+package xyz.hnd.dsa.model;
+
+public class Booking {
+
+    private String bookingID;
+    private Patient patient;
+    private Doctor doctor;
+    private Schedule schedule;
+    private String timeSlot;
+    private String status; // CONFIRMED, WAITING, CANCELLED
+    private long timestamp; 
+
+    public Booking(String bookingID, Patient patient, Doctor doctor,
+                   Schedule schedule, String timeSlot, String status) {
+        this.bookingID = bookingID;
+        this.patient = patient;
+        this.doctor = doctor;
+        this.schedule = schedule;
+        this.timeSlot = timeSlot;
+        this.status = status;
+        this.timestamp = System.currentTimeMillis();
+    }
+
+    public String getBookingID() { return bookingID; }
+
+    public Patient getPatient() { return patient; }
+
+    public Doctor getDoctor() { return doctor; }
+
+    public Schedule getSchedule() { return schedule; }
+
+    public String getTimeSlot() { return timeSlot; }
+
+    public String getStatus() { return status; }
+
+    public long getTimestamp() { return timestamp; }
+
+    public void setStatus(String status) { this.status = status; }
+
+    public void setTimeSlot(String timeSlot) { this.timeSlot = timeSlot; }
+
+    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
+
+    public void setSchedule(Schedule schedule) { this.schedule = schedule; }
+
+    @Override
+    public String toString() {
+        return "Booking{id='" + bookingID + "', patient=" + patient.getName() +
+               ", doctor=" + doctor.getName() +
+               ", timeSlot='" + timeSlot + "', status='" + status + "'}";
+    }
+}

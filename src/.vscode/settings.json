@@ -1,0 +1,11 @@
+{
+    "java.project.sourcePaths": [
+        "main\\java"
+    ],
+    "java.project.referencedLibraries": [
+        "test-lib\\**\\*.jar"
+    ],
+    "chat.tools.terminal.autoApprove": {
+        ".\\run.ps1": true
+    }
+}
