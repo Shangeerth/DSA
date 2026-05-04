@@ -1,8 +1,8 @@
 package model;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+
+import ds.LinkedListImpl;
 
 public class Schedule {
 
@@ -10,14 +10,14 @@ public class Schedule {
     private final LocalDateTime scheduleTime; // Session start time
     private final Doctor doctor;
     private final int maxPatients;
-    private final List<String> availableSlots; // Currently available slots
+    private final LinkedListImpl<String> availableSlots; // Currently available slots
 
     public Schedule(String id, LocalDateTime scheduleTime, Doctor doctor, int maxPatients) {
         this.id = id;
         this.scheduleTime = scheduleTime;
         this.doctor = doctor;
         this.maxPatients = maxPatients;
-        this.availableSlots = new ArrayList<>();
+        this.availableSlots = new LinkedListImpl<>();
     }
 
     // Generate 10-min slots starting from scheduleTime, up to maxPatients
@@ -31,8 +31,8 @@ public class Schedule {
     }
 
     // Returns all original possible slots (even if currently booked)
-    public List<String> getAllPossibleSlots() {
-        List<String> all = new ArrayList<>();
+    public LinkedListImpl<String> getAllPossibleSlots() {
+        LinkedListImpl<String> all = new LinkedListImpl<>();
         LocalDateTime slotTime = scheduleTime;
         for (int i = 0; i < maxPatients; i++) {
             all.add(slotTime.toLocalTime().toString());
@@ -49,7 +49,7 @@ public class Schedule {
 
     public int getMaxPatients() { return maxPatients; }
 
-    public List<String> getAvailableSlots() { return availableSlots; }
+    public LinkedListImpl<String> getAvailableSlots() { return availableSlots; }
 
     public boolean removeSlot(String timeSlot) {
         return availableSlots.remove(timeSlot);

@@ -1,9 +1,9 @@
 package service;
 
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
+
+import ds.LinkedListImpl;
 import model.Doctor;
 
 public class DoctorService {
@@ -21,6 +21,14 @@ public class DoctorService {
 
         System.out.print("Enter Doctor ID: ");
         String id = sc.nextLine().trim();
+        if (id.isBlank()) {
+            System.out.println("Doctor ID cannot be empty.");
+            return;
+        }
+        if (db.findDoctorById(id) != null) {
+            System.out.println("Doctor ID already exists. Use a unique ID.");
+            return;
+        }
 
         System.out.print("Enter Doctor Name: ");
         String name = sc.nextLine().trim();
@@ -33,17 +41,29 @@ public class DoctorService {
 
         System.out.print("Enter Mobile Number: ");
         String mobileNo = sc.nextLine().trim();
+        if (!isValidMobileFormat(mobileNo)) {
+            System.out.println("Invalid mobile format. Must be at least 7 digits.");
+            return;
+        }
 
         System.out.print("Enter Email ID: ");
         String emailID = sc.nextLine().trim();
+        if (!isValidEmailFormat(emailID)) {
+            System.out.println("Invalid email format. Must contain @ and a domain.");
+            return;
+        }
 
         System.out.print("Enter login username: ");
         String username = sc.nextLine().trim();
+        if (isDuplicateUsername(username)) {
+            System.out.println("Username already exists. Choose a unique username.");
+            return;
+        }
 
         System.out.print("Enter login password: ");
         String password = sc.nextLine().trim();
 
-        List<LocalTime> slots = new ArrayList<>();
+        LinkedListImpl<LocalTime> slots = new LinkedListImpl<>();
         System.out.print("How many available time slots? ");
         int n = Integer.parseInt(sc.nextLine().trim());
         for (int i = 0; i < n; i++) {
@@ -63,7 +83,7 @@ public class DoctorService {
 
     public void listAllDoctors() {
         System.out.println("\n--- All Registered Doctors ---");
-        List<Doctor> doctors = db.getDoctors();
+        LinkedListImpl<Doctor> doctors = db.getDoctors();
         if (doctors.isEmpty()) {
             System.out.println("No doctors registered yet.");
             return;
@@ -75,7 +95,7 @@ public class DoctorService {
 
     public void searchBySpecialization(String specialization) {
         System.out.println("\nDoctors with specialization: " + specialization);
-        List<Doctor> doctors = db.getDoctors();
+        LinkedListImpl<Doctor> doctors = db.getDoctors();
         boolean found = false;
         for (Doctor d : doctors) {
             if (d.getSpecialization().equalsIgnoreCase(specialization)) {
@@ -86,5 +106,22 @@ public class DoctorService {
         if (!found) {
             System.out.println("No doctors found for this specialization.");
         }
+    }
+
+    private boolean isValidMobileFormat(String mobile) {
+        return mobile.matches(".*\\d.*") && mobile.length() >= 7;
+    }
+
+    private boolean isValidEmailFormat(String email) {
+        return email.contains("@") && email.contains(".");
+    }
+
+    private boolean isDuplicateUsername(String username) {
+        for (Doctor d : db.getDoctors()) {
+            if (d.getUserName().equalsIgnoreCase(username)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

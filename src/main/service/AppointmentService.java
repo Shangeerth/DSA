@@ -1,23 +1,25 @@
 package service;
 
-import ds.ArrayStack;
+import java.time.format.DateTimeFormatter;
+import java.util.UUID;
+
+import app.ConsoleUI;
+import ds.LinkedListImpl;
 import ds.LinkedQueue;
+import ds.LinkedStack;
 import model.Booking;
 import model.Doctor;
 import model.Patient;
 import model.Schedule;
-import app.ConsoleUI;
 
-import java.time.format.DateTimeFormatter;
-import java.util.*;
 
 public class AppointmentService {
 
     private final DB db;
-    private final List<Booking> bookingHistory = new ArrayList<>();
+    private final LinkedListImpl<Booking> bookingHistory = new LinkedListImpl<>();
 
     private Schedule currentSchedule;
-    private ArrayStack<Booking> confirmedStack;
+    private LinkedStack<Booking> confirmedStack;
     private final PendingQueueList pendingQueues = new PendingQueueList();
 
     public AppointmentService(DB db) {
@@ -33,7 +35,7 @@ public class AppointmentService {
     private void setCurrentSchedule(Schedule schedule) {
         if (this.currentSchedule != schedule) {
             this.currentSchedule = schedule;
-            this.confirmedStack = new ArrayStack<>(schedule.getMaxPatients());
+            this.confirmedStack = new LinkedStack<>(schedule.getMaxPatients());
         }
     }
 
@@ -54,7 +56,7 @@ public class AppointmentService {
         }
 
         setCurrentSchedule(schedule);
-        List<String> availableSlots = schedule.getAvailableSlots();
+        LinkedListImpl<String> availableSlots = schedule.getAvailableSlots();
         Doctor doctor = schedule.getDoctor();
         String bookingId = UUID.randomUUID().toString().substring(0, 8);
         long timestamp = System.currentTimeMillis();
@@ -65,6 +67,37 @@ public class AppointmentService {
             booking.setTimestamp(timestamp);
 
             if (!confirmedStack.isFull()) {
+                confirmedStack.push(booking);
+                schedule.removeSlot(timeSlot);
+                bookingHistory.add(booking);
+                ConsoleUI.printSuccess("Appointment booked successfully!");
+                ConsoleUI.printInfo("Patient: " + patient.getName() + " | Time: " + timeSlot +
+                                   " | Doctor: " + formatDoctorName(doctor));
+            } else {
+                addToPendingQueue(schedule.getId(), bookingId, patient, doctor, schedule, timestamp);
+            }
+        } else {
+            addToPendingQueue(schedule.getId(), bookingId, patient, doctor, schedule, timestamp);
+        }
+    }
+
+    // New overload: book by explicit time string (e.g., "09:10")
+    public void bookAppointment(Patient patient, Schedule schedule, String timeSlot) {
+        if (patient == null || schedule == null || timeSlot == null) {
+            ConsoleUI.printError("Invalid patient, schedule, or time slot.");
+            return;
+        }
+
+        setCurrentSchedule(schedule);
+        LinkedListImpl<String> availableSlots = schedule.getAvailableSlots();
+        Doctor doctor = schedule.getDoctor();
+        String bookingId = UUID.randomUUID().toString().substring(0, 8);
+        long timestamp = System.currentTimeMillis();
+
+        if (availableSlots.contains(timeSlot)) {
+            if (!confirmedStack.isFull()) {
+                Booking booking = new Booking(bookingId, patient, doctor, schedule, timeSlot, "CONFIRMED");
+                booking.setTimestamp(timestamp);
                 confirmedStack.push(booking);
                 schedule.removeSlot(timeSlot);
                 bookingHistory.add(booking);
@@ -155,6 +188,37 @@ public class AppointmentService {
         promoteFromPendingQueue(oldSchedule.getId(), freedTimeSlot);
     }
 
+    public boolean addFeedback(String bookingId, String patientId, String feedback) {
+        if (bookingId == null || bookingId.isBlank() || feedback == null || feedback.isBlank()) {
+            ConsoleUI.printError("Booking ID and feedback cannot be empty.");
+            return false;
+        }
+
+        Booking booking = findBookingById(bookingId.trim());
+        if (booking == null) {
+            ConsoleUI.printError("No booking found with ID: " + bookingId);
+            return false;
+        }
+
+        if (patientId == null || !booking.getPatient().getId().equalsIgnoreCase(patientId)) {
+            ConsoleUI.printError("You can only give feedback for your own appointments.");
+            return false;
+        }
+
+        String status = booking.getStatus();
+        boolean eligible = "CONFIRMED".equalsIgnoreCase(status)
+                || "COMPLETED".equalsIgnoreCase(status)
+                || "DONE".equalsIgnoreCase(status);
+        if (!eligible) {
+            ConsoleUI.printError("Feedback is allowed only for confirmed or completed appointments.");
+            return false;
+        }
+
+        booking.setFeedback(feedback.trim());
+        ConsoleUI.printSuccess("Feedback submitted for booking " + bookingId + ".");
+        return true;
+    }
+
     private Booking findBookingById(String bookingId) {
         for (Booking b : bookingHistory) {
             if (b.getBookingID().equalsIgnoreCase(bookingId)) {
@@ -165,14 +229,14 @@ public class AppointmentService {
     }
 
     private void removeFromConfirmedStack(String bookingId) {
-        ArrayStack<Booking> temp = new ArrayStack<>(confirmedStack.size() + 5);
+        LinkedStack<Booking> temp = new LinkedStack<>(confirmedStack.size() + 5);
         Booking popped;
         while ((popped = confirmedStack.pop()) != null) {
             if (!popped.getBookingID().equalsIgnoreCase(bookingId)) {
                 temp.push(popped);
             }
         }
-        confirmedStack = new ArrayStack<>(currentSchedule.getMaxPatients());
+        confirmedStack = new LinkedStack<>(currentSchedule.getMaxPatients());
         while ((popped = temp.pop()) != null) {
             confirmedStack.push(popped);
         }
@@ -220,8 +284,8 @@ public class AppointmentService {
             return;
         }
 
-        List<Booking> bookings = new ArrayList<>();
-        ArrayStack<Booking> tempStack = new ArrayStack<>(confirmedStack.size());
+        LinkedListImpl<Booking> bookings = new LinkedListImpl<>();
+        LinkedStack<Booking> tempStack = new LinkedStack<>(confirmedStack.size());
         while (!confirmedStack.isEmpty()) {
             Booking b = confirmedStack.pop();
             bookings.add(b);
@@ -258,7 +322,7 @@ public class AppointmentService {
         displayBookingTable(bookingHistory, "FULL BOOKING HISTORY");
     }
 
-    private void displayBookingTable(List<Booking> bookings, String title) {
+    private void displayBookingTable(LinkedListImpl<Booking> bookings, String title) {
         if (bookings.isEmpty()) {
             ConsoleUI.printInfo("No bookings to display.");
             return;
@@ -315,7 +379,7 @@ public class AppointmentService {
         System.out.println(ConsoleUI.RESET);
     }
 
-    public List<Booking> getBookingHistory() {
+    public LinkedListImpl<Booking> getBookingHistory() {
         return bookingHistory;
     }
 

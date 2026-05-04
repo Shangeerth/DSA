@@ -2,66 +2,69 @@ package service;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
-import ds.ArrayStack;
-import model.*;
+
+import ds.LinkedListImpl;
+import ds.LinkedStack;
+import model.Doctor;
+import model.MedicalHistory;
+import model.Patient;
+import model.Schedule;
 
 public class DB {
 
-    private final ArrayStack<Patient> patients; // top item is the newest patient
-    private final List<Doctor> doctors = new ArrayList<>();
-    private final List<Schedule> schedules = new ArrayList<>();
+    private final LinkedStack<Patient> patients; // top item is the newest patient
+    private final LinkedListImpl<Doctor> doctors = new LinkedListImpl<>();
+    private final LinkedListImpl<Schedule> schedules = new LinkedListImpl<>();
 
     public DB() {
         // initial stack capacity
-        this.patients = new ArrayStack<>(100);
+        this.patients = new LinkedStack<>(100);
         loadSampleData();
     }
 
     private void loadSampleData() {
         // sample patients
 
-        List<MedicalHistory> mhAhmed = new ArrayList<>();
+        LinkedListImpl<MedicalHistory> mhAhmed = new LinkedListImpl<>();
         mhAhmed.add(new MedicalHistory("Type 2 Diabetes", "2023-05-10", "Metformin 500mg twice daily"));
         mhAhmed.add(new MedicalHistory("High Cholesterol", "2024-01-20", "Atorvastatin 20mg"));
 
-        List<MedicalHistory> mhNisha = new ArrayList<>();
+        LinkedListImpl<MedicalHistory> mhNisha = new LinkedListImpl<>();
         mhNisha.add(new MedicalHistory("Migraine", "2022-11-15", "Sumatriptan as needed"));
         mhNisha.add(new MedicalHistory("Thyroid (Hypothyroidism)", "2024-08-05", "Levothyroxine 75mcg"));
 
-        List<MedicalHistory> mhRavi = new ArrayList<>();
+        LinkedListImpl<MedicalHistory> mhRavi = new LinkedListImpl<>();
         mhRavi.add(new MedicalHistory("Asthma", "2019-03-22", "Salbutamol inhaler"));
         mhRavi.add(new MedicalHistory("Allergic Rhinitis", "2023-07-12", "Fluticasone nasal spray"));
 
-        List<MedicalHistory> mhPriya = new ArrayList<>();
+        LinkedListImpl<MedicalHistory> mhPriya = new LinkedListImpl<>();
         mhPriya.add(new MedicalHistory("Pregnancy (32 weeks)", "2025-06-01", "Prenatal vitamins, folic acid"));
 
         // push older records first so latest is on top
         patients.push(new Patient("P101", "Ahmed Hassan", 52, "0778456123",
-                "ahmed@example.com", "Dehiwala", mhAhmed));
+                "ahmed@example.com", "Dehiwala", "pass123", mhAhmed));
         patients.push(new Patient("P102", "Nisha Fernando", 38, "0712345678",
-                "nisha@example.com", "Colombo 07", mhNisha));
+                "nisha@example.com", "Colombo 07", "pass123", mhNisha));
         patients.push(new Patient("P103", "Ravi Perera", 29, "0765567890",
-                "ravi@example.com", "Kandy", mhRavi));
+                "ravi@example.com", "Kandy", "pass123", mhRavi));
         patients.push(new Patient("P104", "Priya Wijesinghe", 31, "0789123456",
-                "priya@example.com", "Nugegoda", mhPriya));
+                "priya@example.com", "Nugegoda", "pass123", mhPriya));
 
         // sample doctors
 
-        List<LocalTime> cardiSlots = new ArrayList<>();
+        LinkedListImpl<LocalTime> cardiSlots = new LinkedListImpl<>();
         cardiSlots.add(LocalTime.of(8, 0));
         cardiSlots.add(LocalTime.of(15, 0));
 
-        List<LocalTime> gynaeSlots = new ArrayList<>();
+        LinkedListImpl<LocalTime> gynaeSlots = new LinkedListImpl<>();
         gynaeSlots.add(LocalTime.of(9, 30));
         gynaeSlots.add(LocalTime.of(16, 30));
 
-        List<LocalTime> dermSlots = new ArrayList<>();
+        LinkedListImpl<LocalTime> dermSlots = new LinkedListImpl<>();
         dermSlots.add(LocalTime.of(10, 0));
         dermSlots.add(LocalTime.of(17, 0));
 
-        List<LocalTime> neuroSlots = new ArrayList<>();
+        LinkedListImpl<LocalTime> neuroSlots = new LinkedListImpl<>();
         neuroSlots.add(LocalTime.of(7, 30));
 
         doctors.add(new Doctor("D101", "Dr. Lakshmi Silva", "Cardiologist",
@@ -119,13 +122,13 @@ public class DB {
     }
 
     // return patient stack
-    public ArrayStack<Patient> getPatientStack() {
+    public LinkedStack<Patient> getPatientStack() {
         return patients;
     }
 
     // find patient by id without changing final stack order
     public Patient findPatientById(String id) {
-        ArrayStack<Patient> tempStack = new ArrayStack<>(patients.size());
+        LinkedStack<Patient> tempStack = new LinkedStack<>(patients.size());
         Patient found = null;
 
         while (!patients.isEmpty()) {
@@ -144,9 +147,9 @@ public class DB {
         return found;
     }
 
-    public List<Doctor> getDoctors() { return doctors; }
+    public LinkedListImpl<Doctor> getDoctors() { return doctors; }
 
-    public List<Schedule> getSchedules() { return schedules; }
+    public LinkedListImpl<Schedule> getSchedules() { return schedules; }
 
     public Doctor findDoctorById(String id) {
         for (Doctor d : doctors) {

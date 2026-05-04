@@ -1,10 +1,13 @@
 graph\Dijkstra$NodeDist.class
+ds\LinkedStack$Node.class
 model\Schedule.class
+ds\LinkedListImpl.class
 ds\LinkedQueue.class
 service\AuthService.class
 ds\PatientListADT.class
 app\Main.class
 service\AppointmentService$PendingQueueList.class
+ds\LinkedListImpl$Node.class
 model\Person.class
 model\Patient.class
 service\DoctorService.class
@@ -16,6 +19,7 @@ util\DateTimeParser.class
 model\MedicalHistory.class
 service\ReportService.class
 model\Doctor.class
+ds\LinkedStack.class
 app\ConsoleUI.class
 graph\Graph.class
 service\DB.class
@@ -25,6 +29,7 @@ graph\Dijkstra.class
 model\Booking.class
 ds\LinkedQueue$Node.class
 graph\BellmanFord.class
+ds\LinkedListImpl$LinkedListIterator.class
 service\PatientService.class
 service\ScheduleService.class
 ds\PatientListImpl.class

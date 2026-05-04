@@ -8,6 +8,7 @@ public class Booking {
     private Schedule schedule;
     private String timeSlot;
     private String status; // CONFIRMED, WAITING, CANCELLED
+    private String feedback;
     private long timestamp; 
 
     public Booking(String bookingID, Patient patient, Doctor doctor,
@@ -18,6 +19,7 @@ public class Booking {
         this.schedule = schedule;
         this.timeSlot = timeSlot;
         this.status = status;
+        this.feedback = null;
         this.timestamp = System.currentTimeMillis();
     }
 
@@ -33,9 +35,13 @@ public class Booking {
 
     public String getStatus() { return status; }
 
+    public String getFeedback() { return feedback; }
+
     public long getTimestamp() { return timestamp; }
 
     public void setStatus(String status) { this.status = status; }
+
+    public void setFeedback(String feedback) { this.feedback = feedback; }
 
     public void setTimeSlot(String timeSlot) { this.timeSlot = timeSlot; }
 
@@ -47,6 +53,7 @@ public class Booking {
     public String toString() {
         return "Booking{id='" + bookingID + "', patient=" + patient.getName() +
                ", doctor=" + doctor.getName() +
-               ", timeSlot='" + timeSlot + "', status='" + status + "'}";
+               ", timeSlot='" + timeSlot + "', status='" + status +
+               (feedback != null && !feedback.isBlank() ? "', feedback='" + feedback + "'" : "") + "}";
     }
 }

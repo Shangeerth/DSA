@@ -1,6 +1,6 @@
 package service;
 
-import ds.ArrayStack;
+import ds.LinkedStack;
 import model.Doctor;
 import model.Patient;
 
@@ -16,22 +16,25 @@ public class AuthService {
         this.db = db;
     }
 
-    public Patient loginPatient(String id, String email) {
-        ArrayStack<Patient> patientStack = db.getPatientStack();
-        ArrayStack<Patient> tempStack = new ArrayStack<>(patientStack.size());
+    public Patient loginPatient(String email, String password) {
+        LinkedStack<Patient> patientStack = db.getPatientStack();
+        
+        // Get initial stack size before any operations
+        int stackSize = patientStack.size();
+        LinkedStack<Patient> tempStack = new LinkedStack<>(stackSize);
         Patient found = null;
 
         // check all patients in stack
         while (!patientStack.isEmpty()) {
             Patient current = patientStack.pop();
-            if (current.getId().equalsIgnoreCase(id)
-                    && current.getEmailID().equalsIgnoreCase(email)) {
+            if (current.getEmailID().equalsIgnoreCase(email)
+                    && current.getPassword().equals(password)) {
                 found = current;
             }
             tempStack.push(current);
         }
 
-        // restore original stack order
+        // restore original stack order - push back in correct order
         while (!tempStack.isEmpty()) {
             patientStack.push(tempStack.pop());
         }

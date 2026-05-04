@@ -1,18 +1,19 @@
 package model;
 
 import java.time.LocalTime;
-import java.util.List;
+
+import ds.LinkedListImpl;
 
 public class Doctor extends Person {
 
     private final String specialization;
-    private final List<LocalTime> availableTimeSlots;
+    private final LinkedListImpl<LocalTime> availableTimeSlots;
     private final double feePerConsultation;
     private final String userName;
     private final String password;
 
     public Doctor(String id, String name, String specialization,
-                  List<LocalTime> availableTimeSlots,
+                  LinkedListImpl<LocalTime> availableTimeSlots,
                   double feePerConsultation,
                   String mobileNo, String emailID,
                   String userName, String password) {
@@ -26,7 +27,7 @@ public class Doctor extends Person {
 
     public String getSpecialization() { return specialization; }
 
-    public List<LocalTime> getAvailableTimeSlots() { return availableTimeSlots; }
+    public LinkedListImpl<LocalTime> getAvailableTimeSlots() { return availableTimeSlots; }
 
     public double getFeePerConsultation() { return feePerConsultation; }
 

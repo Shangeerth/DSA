@@ -1,13 +1,13 @@
 package service;
 
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+
+import ds.LinkedListImpl;
 import model.Booking;
 import model.Doctor;
 import model.Schedule;
-
-import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class ReportService {
 
@@ -18,7 +18,7 @@ public class ReportService {
     }
 
     // Simple daily appointment count per doctor
-    public void printDailyAppointmentReport(LocalDate date, List<Booking> allBookings) {
+    public void printDailyAppointmentReport(LocalDate date, LinkedListImpl<Booking> allBookings) {
         System.out.println("\n=== Daily Appointment Report for " + date + " ===");
 
         Map<String, Integer> countByDoctor = new HashMap<>();

@@ -2,13 +2,26 @@ package app;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
-import ds.ArrayStack;
+import java.util.Map;
+
+import ds.LinkedListImpl;
+import ds.LinkedStack;
 import graph.BellmanFord;
 import graph.Dijkstra;
 import graph.Graph;
-import model.*;
-import service.*;
+import model.Booking;
+import model.Doctor;
+import model.MedicalHistory;
+import model.Patient;
+import model.Schedule;
+import service.AppointmentService;
+import service.AuthService;
+import service.DB;
+import service.DoctorService;
+import service.PatientService;
+import service.ReportService;
+import service.ScheduleService;
+import service.SortingService;
 
 public class Main {
 
@@ -40,7 +53,7 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    handlePatientLogin(db, appointmentService, authService);
+                    handlePatientAccess(db, appointmentService, authService, sortingService, patientService);
                     break;
                 case 2:
                     handleDoctorLogin(appointmentService, authService);
@@ -62,7 +75,7 @@ public class Main {
 
     private static void printRoleMenu() {
         ConsoleUI.printHeader("MAIN MENU - CHOOSE YOUR ROLE");
-        MenuRenderer.printOption(1, "Patient Login");
+        MenuRenderer.printOption(1, "Patient Access");
         MenuRenderer.printOption(2, "Doctor Login");
         MenuRenderer.printOption(3, "Admin Login");
         MenuRenderer.printOption(4, "Exit System");
@@ -75,23 +88,47 @@ public class Main {
         return name.startsWith("Dr. ") ? name : "Dr. " + name;
     }
 
-    private static void handlePatientLogin(DB db, AppointmentService appointmentService,
-                                           AuthService authService) {
-        String id = ConsoleUI.readLine("Enter Patient ID: ");
-        String email = ConsoleUI.readLine("Enter Email: ");
+    private static void handlePatientAccess(DB db, AppointmentService appointmentService,
+                                            AuthService authService, SortingService sortingService,
+                                            PatientService patientService) {
+        boolean back = false;
+        while (!back) {
+            ConsoleUI.printHeader("PATIENT ACCESS");
+            MenuRenderer.printOption(1, "Login to Existing Account");
+            MenuRenderer.printOption(2, "Create New Account");
+            MenuRenderer.printOption(3, "Back to Main Menu");
 
-        Patient patient = authService.loginPatient(id, email);
-        if (patient == null) {
-            ConsoleUI.printError("Invalid credentials. Access denied.");
-            ConsoleUI.pause();
-            return;
+            int choice = ConsoleUI.readInt("Choose option: ");
+
+            switch (choice) {
+                case 1:
+                    String email = ConsoleUI.readLine("Enter Email: ");
+                    String password = ConsoleUI.readLine("Enter Password: ");
+
+                    Patient patient = authService.loginPatient(email, password);
+                    if (patient == null) {
+                        ConsoleUI.printError("Invalid email or password. Access denied.");
+                        ConsoleUI.pause();
+                    } else {
+                        ConsoleUI.printSuccess("Login successful! Welcome back, " + patient.getName() + "!");
+                        patientMenu(db, appointmentService, patient, sortingService);
+                    }
+                    break;
+                case 2:
+                    patientService.registerPatientCLI();
+                    ConsoleUI.pause();
+                    break;
+                case 3:
+                    back = true;
+                    break;
+                default:
+                    ConsoleUI.printError("Invalid option.");
+            }
         }
-        ConsoleUI.printSuccess("Login successful! Welcome back, " + patient.getName() + "!");
-        patientMenu(db, appointmentService, patient);
     }
 
     private static void patientMenu(DB db, AppointmentService appointmentService,
-                                    Patient loggedInPatient) {
+                                    Patient loggedInPatient, SortingService sortingService) {
         boolean back = false;
         while (!back) {
             ConsoleUI.printHeader("PATIENT PORTAL - " + loggedInPatient.getName());
@@ -102,6 +139,7 @@ public class Main {
             MenuRenderer.printOption(5, "Cancel Appointment");
             MenuRenderer.printOption(6, "Request Reschedule");
             MenuRenderer.printOption(7, "Logout");
+            MenuRenderer.printOption(8, "View Details");
 
             int choice = ConsoleUI.readInt("Choose option: ");
 
@@ -113,7 +151,7 @@ public class Main {
                     viewAllSchedulesTable(db.getSchedules());
                     break;
                 case 3:
-                    bookAppointmentFlow(db, appointmentService, loggedInPatient);
+                    bookAppointmentFlow(db, appointmentService, loggedInPatient, sortingService);
                     break;
                 case 4:
                     viewMyBookingHistory(appointmentService, loggedInPatient);
@@ -128,6 +166,9 @@ public class Main {
                     ConsoleUI.printInfo("Logging out...");
                     back = true;
                     break;
+                case 8:
+                    patientDetailsMenu(appointmentService, loggedInPatient);
+                    break;
                 default:
                     ConsoleUI.printError("Invalid option.");
             }
@@ -135,11 +176,204 @@ public class Main {
         }
     }
 
+    private static void patientDetailsMenu(AppointmentService appointmentService, Patient patient) {
+        boolean back = false;
+        while (!back) {
+            ConsoleUI.printHeader("PATIENT DETAILS - " + patient.getName());
+            MenuRenderer.printOption(1, "View Profile Details");
+            MenuRenderer.printOption(2, "View Medical Conditions");
+            MenuRenderer.printOption(3, "View All Appointment History");
+            MenuRenderer.printOption(4, "View Confirmed Appointments");
+            MenuRenderer.printOption(5, "View Cancelled Appointments");
+            MenuRenderer.printOption(6, "Give Feedback for Appointment");
+            MenuRenderer.printOption(7, "Back to Patient Menu");
+
+            int choice = ConsoleUI.readInt("Choose option: ");
+
+            switch (choice) {
+                case 1:
+                    printPatientProfile(patient);
+                    break;
+                case 2:
+                    printMedicalConditions(patient);
+                    break;
+                case 3:
+                    displayPatientBookingTable(filterBookingsByPatient(appointmentService.getBookingHistory(), patient),
+                            "MY APPOINTMENT HISTORY");
+                    break;
+                case 4:
+                    displayPatientBookingTable(filterBookingsByPatientAndStatus(appointmentService.getBookingHistory(), patient, "CONFIRMED"),
+                            "MY CONFIRMED APPOINTMENTS");
+                    break;
+                case 5:
+                    displayPatientBookingTable(filterBookingsByPatientAndStatus(appointmentService.getBookingHistory(), patient, "CANCELLED"),
+                            "MY CANCELLED APPOINTMENTS");
+                    break;
+                case 6:
+                    giveFeedbackForAppointment(appointmentService, patient);
+                    break;
+                case 7:
+                    back = true;
+                    break;
+                default:
+                    ConsoleUI.printError("Invalid option.");
+            }
+
+            if (!back) {
+                ConsoleUI.pause();
+            }
+        }
+    }
+
+    private static void printPatientProfile(Patient patient) {
+        ConsoleUI.printHeader("PATIENT PROFILE");
+        System.out.println("ID: " + patient.getId());
+        System.out.println("Name: " + patient.getName());
+        System.out.println("Age: " + patient.getAge());
+        System.out.println("Mobile: " + patient.getMobileNo());
+        System.out.println("Email: " + patient.getEmailID());
+        System.out.println("City: " + patient.getCity());
+        System.out.println("Medical Record Count: " + patient.getMedicalHistory().size());
+    }
+
+    private static void printMedicalConditions(Patient patient) {
+        ConsoleUI.printHeader("MEDICAL CONDITIONS - " + patient.getName());
+        if (patient.getMedicalHistory().isEmpty()) {
+            ConsoleUI.printInfo("No medical conditions recorded.");
+            return;
+        }
+
+        for (MedicalHistory history : patient.getMedicalHistory()) {
+            System.out.println("- " + history.getCondition() + " | Diagnosed: " + history.getDiagnosisDate() +
+                    " | Treatment: " + history.getTreatment());
+        }
+    }
+
+    private static void giveFeedbackForAppointment(AppointmentService appointmentService, Patient patient) {
+        LinkedListImpl<Booking> eligible = filterBookingsByPatientAndStatus(appointmentService.getBookingHistory(), patient, "CONFIRMED");
+        LinkedListImpl<Booking> completed = filterBookingsByPatientAndStatus(appointmentService.getBookingHistory(), patient, "COMPLETED");
+        LinkedListImpl<Booking> done = filterBookingsByPatientAndStatus(appointmentService.getBookingHistory(), patient, "DONE");
+
+        LinkedListImpl<Booking> feedbackTargets = new LinkedListImpl<>();
+        for (Booking booking : eligible) {
+            feedbackTargets.add(booking);
+        }
+        for (Booking booking : completed) {
+            feedbackTargets.add(booking);
+        }
+        for (Booking booking : done) {
+            feedbackTargets.add(booking);
+        }
+
+        if (feedbackTargets.isEmpty()) {
+            ConsoleUI.printInfo("No confirmed/completed appointments are available for feedback.");
+            return;
+        }
+
+        displayPatientBookingTable(feedbackTargets, "FEEDBACK ELIGIBLE APPOINTMENTS");
+        String bookingId = ConsoleUI.readLine("Enter Booking ID to give feedback (or blank to cancel): ");
+        if (bookingId == null || bookingId.isBlank()) {
+            ConsoleUI.printInfo("Feedback was cancelled by user.");
+            return;
+        }
+
+        String feedback = ConsoleUI.readLine("Enter your feedback: ");
+        if (feedback == null || feedback.isBlank()) {
+            ConsoleUI.printError("Feedback cannot be empty.");
+            return;
+        }
+
+        appointmentService.addFeedback(bookingId.trim(), patient.getId(), feedback.trim());
+    }
+
+    private static LinkedListImpl<Booking> filterBookingsByPatient(LinkedListImpl<Booking> bookings, Patient patient) {
+        LinkedListImpl<Booking> filtered = new LinkedListImpl<>();
+        for (Booking booking : bookings) {
+            if (booking.getPatient().getId().equalsIgnoreCase(patient.getId())) {
+                filtered.add(booking);
+            }
+        }
+        return filtered;
+    }
+
+    private static LinkedListImpl<Booking> filterBookingsByPatientAndStatus(LinkedListImpl<Booking> bookings,
+                                                                            Patient patient, String status) {
+        LinkedListImpl<Booking> filtered = new LinkedListImpl<>();
+        for (Booking booking : bookings) {
+            if (booking.getPatient().getId().equalsIgnoreCase(patient.getId())
+                    && status.equalsIgnoreCase(booking.getStatus())) {
+                filtered.add(booking);
+            }
+        }
+        return filtered;
+    }
+
+    private static void displayPatientBookingTable(LinkedListImpl<Booking> bookings, String title) {
+        if (bookings.isEmpty()) {
+            ConsoleUI.printHeader(title);
+            ConsoleUI.printInfo("No records found.");
+            return;
+        }
+
+        ConsoleUI.printHeader(title + "  [FB = feedback submitted]");
+
+        int[] widths = {14, 16, 28, 28, 14, 24};
+        String[] headers = {"Booking ID", "Date", "Patient", "Doctor", "Time", "Status / FB"};
+
+        System.out.print(ConsoleUI.BLUE + "┌");
+        for (int i = 0; i < widths.length; i++) {
+            System.out.print("─".repeat(widths[i]));
+            System.out.print(i < widths.length - 1 ? "┬" : "┐");
+        }
+        System.out.println(ConsoleUI.RESET);
+
+        System.out.print(ConsoleUI.BLUE + "│" + ConsoleUI.RESET);
+        for (int i = 0; i < headers.length; i++) {
+            System.out.printf(" %-" + (widths[i] - 2) + "s " + ConsoleUI.BLUE + "│" + ConsoleUI.RESET, headers[i]);
+        }
+        System.out.println();
+
+        System.out.print(ConsoleUI.BLUE + "├");
+        for (int i = 0; i < widths.length; i++) {
+            System.out.print("─".repeat(widths[i]));
+            System.out.print(i < widths.length - 1 ? "┼" : "┤");
+        }
+        System.out.println(ConsoleUI.RESET);
+
+        for (int i = 0; i < bookings.size(); i++) {
+            Booking b = bookings.get(i);
+            String bg = (i % 2 == 0) ? ConsoleUI.RESET : "\u001B[48;5;237m";
+
+            String marker = (b.getFeedback() != null && !b.getFeedback().isBlank()) ? " [FB]" : "";
+            String statusColor = "CONFIRMED".equals(b.getStatus()) ? ConsoleUI.GREEN :
+                    "WAITING".equals(b.getStatus()) ? ConsoleUI.YELLOW :
+                    "CANCELLED".equals(b.getStatus()) ? ConsoleUI.RED : ConsoleUI.RESET;
+
+            System.out.print(bg + "│" + ConsoleUI.RESET);
+            System.out.printf(" %-" + (widths[0] - 2) + "s " + bg + "│" + ConsoleUI.RESET, b.getBookingID());
+            System.out.printf(" %-" + (widths[1] - 2) + "s " + bg + "│" + ConsoleUI.RESET,
+                    b.getSchedule().getScheduleTime().toLocalDate().format(DateTimeFormatter.ofPattern("MMM dd, yyyy")));
+            System.out.printf(" %-" + (widths[2] - 2) + "s " + bg + "│" + ConsoleUI.RESET, b.getPatient().getName());
+            System.out.printf(" %-" + (widths[3] - 2) + "s " + bg + "│" + ConsoleUI.RESET, formatDoctorName(b.getDoctor()));
+            System.out.printf(" %-" + (widths[4] - 2) + "s " + bg + "│" + ConsoleUI.RESET, b.getTimeSlot());
+            String statusText = b.getStatus() + marker;
+            System.out.printf(" %s%-" + (widths[5] - 2) + "s%s " + bg + "│" + ConsoleUI.RESET, statusColor, statusText, ConsoleUI.RESET);
+            System.out.println();
+        }
+
+        System.out.print(ConsoleUI.BLUE + "└");
+        for (int i = 0; i < widths.length; i++) {
+            System.out.print("─".repeat(widths[i]));
+            System.out.print(i < widths.length - 1 ? "┴" : "┘");
+        }
+        System.out.println(ConsoleUI.RESET);
+    }
+
     private static void searchDoctorBySpecialization(DB db) {
         String spec = ConsoleUI.readLine("Enter specialization (e.g., Cardiologist): ");
         ConsoleUI.printInfo("Searching for " + spec + "...");
 
-        List<Schedule> matches = new ArrayList<>();
+        LinkedListImpl<Schedule> matches = new LinkedListImpl<>();
         for (Schedule s : db.getSchedules()) {
             if (s.getDoctor().getSpecialization().equalsIgnoreCase(spec)) {
                 matches.add(s);
@@ -153,7 +387,7 @@ public class Main {
         }
     }
 
-    private static void viewAllSchedulesTable(List<Schedule> schedules) {
+    private static void viewAllSchedulesTable(LinkedListImpl<Schedule> schedules) {
         if (schedules.isEmpty()) {
             ConsoleUI.printWarning("No schedules available at this time.");
             return;
@@ -211,8 +445,8 @@ public class Main {
         System.out.println(ConsoleUI.RESET);
     }
 
-    private static void bookAppointmentFlow(DB db, AppointmentService appointmentService, Patient patient) {
-        List<Schedule> schedules = db.getSchedules();
+    private static void bookAppointmentFlow(DB db, AppointmentService appointmentService, Patient patient, SortingService sortingService) {
+        LinkedListImpl<Schedule> schedules = db.getSchedules();
         if (schedules.isEmpty()) {
             ConsoleUI.printWarning("No schedules available.");
             return;
@@ -234,16 +468,33 @@ public class Main {
             }
             Schedule schedule = schedules.get(row - 1);
 
-            List<String> availableSlots = schedule.getAvailableSlots();
+            LinkedListImpl<String> availableSlots = schedule.getAvailableSlots();
             if (availableSlots.isEmpty()) {
                 // no slots left, add patient to waiting flow
                 appointmentService.bookAppointment(patient, schedule, 1);
                 return;
             }
 
+            // Ask patient if they want slots sorted (selection sort)
+            System.out.println("\nWould you like to sort available time slots?");
+            MenuRenderer.printOption(1, "Earliest to Latest (AM → PM)");
+            MenuRenderer.printOption(2, "Latest to Earliest (PM → AM)");
+            MenuRenderer.printOption(3, "Keep current order");
+            int sortSlotsChoice = ConsoleUI.readInt("Enter choice: ");
+
+            LinkedListImpl<String> displaySlots = new LinkedListImpl<>();
+            for (String slot : availableSlots) {
+                displaySlots.add(slot);
+            }
+            if (sortSlotsChoice == 1) {
+                displaySlots = sortingService.selectionSortSlots(displaySlots, true);
+            } else if (sortSlotsChoice == 2) {
+                displaySlots = sortingService.selectionSortSlots(displaySlots, false);
+            }
+
             System.out.println("\n" + ConsoleUI.CYAN + "Available Time Slots:" + ConsoleUI.RESET);
-            for (int i = 0; i < availableSlots.size(); i++) {
-                System.out.println(ConsoleUI.CYAN + (i + 1) + ". " + availableSlots.get(i) + ConsoleUI.RESET);
+            for (int i = 0; i < displaySlots.size(); i++) {
+                System.out.println(ConsoleUI.CYAN + (i + 1) + ". " + displaySlots.get(i) + ConsoleUI.RESET);
             }
 
             String slotInput = ConsoleUI.readLine("Choose time slot number (0 to cancel): ");
@@ -253,19 +504,20 @@ public class Main {
             }
 
             int slotNum = Integer.parseInt(slotInput.trim());
-            if (slotNum < 1 || slotNum > availableSlots.size()) {
+            if (slotNum < 1 || slotNum > displaySlots.size()) {
                 ConsoleUI.printError("Invalid slot number.");
                 return;
             }
 
-            appointmentService.bookAppointment(patient, schedule, slotNum);
+            String selectedTime = displaySlots.get(slotNum - 1);
+            appointmentService.bookAppointment(patient, schedule, selectedTime);
         } catch (NumberFormatException e) {
             ConsoleUI.printError("Invalid number entered.");
         }
     }
 
     private static void viewMyBookingHistory(AppointmentService service, Patient patient) {
-        List<Booking> myBookings = new ArrayList<>();
+        LinkedListImpl<Booking> myBookings = new LinkedListImpl<>();
         for (Booking b : service.getBookingHistory()) {
             if (b.getPatient().getId().equalsIgnoreCase(patient.getId())) {
                 myBookings.add(b);
@@ -314,7 +566,7 @@ public class Main {
             }
             Schedule newSchedule = db.getSchedules().get(row - 1);
 
-            List<String> allSlots = newSchedule.getAllPossibleSlots();
+            LinkedListImpl<String> allSlots = newSchedule.getAllPossibleSlots();
             if (allSlots.isEmpty()) {
                 ConsoleUI.printWarning("This schedule has no defined time slots.");
                 return;
@@ -373,16 +625,16 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    List<Booking> allBookings = filterBookingsByDoctor(appointmentService.getBookingHistory(), loggedInDoctor);
+                    LinkedListImpl<Booking> allBookings = filterBookingsByDoctor(appointmentService.getBookingHistory(), loggedInDoctor);
                     displayBookingTable(allBookings, "ALL APPOINTMENTS FOR " + formatDoctorName(loggedInDoctor));
                     break;
                 case 2:
-                    List<Booking> confirmed = filterBookingsByDoctorAndStatus(appointmentService.getBookingHistory(),
+                        LinkedListImpl<Booking> confirmed = filterBookingsByDoctorAndStatus(appointmentService.getBookingHistory(),
                             loggedInDoctor, "CONFIRMED");
                     displayBookingTable(confirmed, "CONFIRMED APPOINTMENTS FOR " + formatDoctorName(loggedInDoctor));
                     break;
                 case 3:
-                    List<Booking> waiting = filterBookingsByDoctorAndStatus(appointmentService.getBookingHistory(),
+                        LinkedListImpl<Booking> waiting = filterBookingsByDoctorAndStatus(appointmentService.getBookingHistory(),
                             loggedInDoctor, "WAITING");
                     displayBookingTable(waiting, "WAITING LIST FOR " + formatDoctorName(loggedInDoctor));
                     break;
@@ -396,8 +648,8 @@ public class Main {
         }
     }
 
-    private static List<Booking> filterBookingsByDoctor(List<Booking> bookings, Doctor doctor) {
-        List<Booking> filtered = new ArrayList<>();
+    private static LinkedListImpl<Booking> filterBookingsByDoctor(LinkedListImpl<Booking> bookings, Doctor doctor) {
+        LinkedListImpl<Booking> filtered = new LinkedListImpl<>();
         for (Booking b : bookings) {
             if (b.getDoctor().getId().equals(doctor.getId())) {
                 filtered.add(b);
@@ -406,8 +658,8 @@ public class Main {
         return filtered;
     }
 
-    private static List<Booking> filterBookingsByDoctorAndStatus(List<Booking> bookings, Doctor doctor, String status) {
-        List<Booking> filtered = new ArrayList<>();
+    private static LinkedListImpl<Booking> filterBookingsByDoctorAndStatus(LinkedListImpl<Booking> bookings, Doctor doctor, String status) {
+        LinkedListImpl<Booking> filtered = new LinkedListImpl<>();
         for (Booking b : bookings) {
             if (b.getDoctor().getId().equals(doctor.getId()) && 
                 status.equalsIgnoreCase(b.getStatus())) {
@@ -467,10 +719,18 @@ public class Main {
                     MenuRenderer.printOption(1, "Bubble Sort");
                     MenuRenderer.printOption(2, "Merge Sort");
                     int sortChoice = ConsoleUI.readInt("Enter choice: ");
-                    List<Patient> patientsForSorting = stackToList(db.getPatientStack());
-                    List<Patient> sorted = sortChoice == 1
-                            ? sortingService.bubbleSortByAge(patientsForSorting)
-                            : sortingService.mergeSortByAge(patientsForSorting);
+                    LinkedListImpl<Patient> patientsForSorting = stackToList(db.getPatientStack());
+                    LinkedListImpl<Patient> sorted;
+                    if (sortChoice == 1) {
+                        System.out.println("\nChoose order:");
+                        MenuRenderer.printOption(1, "Ascending (youngest first)");
+                        MenuRenderer.printOption(2, "Descending (oldest first)");
+                        int orderChoice = ConsoleUI.readInt("Enter choice: ");
+                        boolean ascending = orderChoice == 1;
+                        sorted = sortingService.bubbleSortByAge(patientsForSorting, ascending);
+                    } else {
+                        sorted = sortingService.mergeSortByAge(patientsForSorting);
+                    }
                     ConsoleUI.printHeader("PATIENTS SORTED BY AGE");
                     showPatients(sorted);
                     break;
@@ -478,7 +738,7 @@ public class Main {
                     viewAllSchedulesTable(db.getSchedules());
                     break;
                 case 4:
-                    List<Booking> confirmed = new ArrayList<>();
+                    LinkedListImpl<Booking> confirmed = new LinkedListImpl<>();
                     for (Booking b : appointmentService.getBookingHistory()) {
                         if ("CONFIRMED".equalsIgnoreCase(b.getStatus())) {
                             confirmed.add(b);
@@ -487,7 +747,7 @@ public class Main {
                     displayBookingTable(confirmed, "CONFIRMED APPOINTMENTS");
                     break;
                 case 5:
-                    List<Booking> waiting = new ArrayList<>();
+                    LinkedListImpl<Booking> waiting = new LinkedListImpl<>();
                     for (Booking b : appointmentService.getBookingHistory()) {
                         if ("WAITING".equalsIgnoreCase(b.getStatus())) {
                             waiting.add(b);
@@ -530,9 +790,9 @@ public class Main {
     }
 
     // convert stack to list and keep original order
-    private static List<Patient> stackToList(ArrayStack<Patient> stack) {
-        ArrayStack<Patient> temp = new ArrayStack<>(stack.size());
-        List<Patient> list = new ArrayList<>();
+    private static LinkedListImpl<Patient> stackToList(LinkedStack<Patient> stack) {
+        LinkedStack<Patient> temp = new LinkedStack<>(stack.size());
+        LinkedListImpl<Patient> list = new LinkedListImpl<>();
         
         while (!stack.isEmpty()) {
             Patient p = stack.pop();
@@ -549,7 +809,7 @@ public class Main {
     }
 
     // display stack without changing final stack order
-    private static void showPatients(ArrayStack<Patient> patientStack) {
+    private static void showPatients(LinkedStack<Patient> patientStack) {
         if (patientStack.isEmpty()) {
             ConsoleUI.printWarning("No patients registered.");
             return;
@@ -580,7 +840,7 @@ public class Main {
         }
         System.out.println(ConsoleUI.RESET);
 
-        ArrayStack<Patient> tempStack = new ArrayStack<>(patientStack.size());
+        LinkedStack<Patient> tempStack = new LinkedStack<>(patientStack.size());
         int rowIndex = 0;
 
         while (!patientStack.isEmpty()) {
@@ -612,7 +872,7 @@ public class Main {
         System.out.println(ConsoleUI.RESET);
     }
 
-    private static void showPatients(List<Patient> patients) {
+    private static void showPatients(LinkedListImpl<Patient> patients) {
         if (patients.isEmpty()) {
             ConsoleUI.printWarning("No patients registered.");
             return;
@@ -664,7 +924,7 @@ public class Main {
         System.out.println(ConsoleUI.RESET);
     }
 
-    private static void displayBookingTable(List<Booking> bookings, String title) {
+    private static void displayBookingTable(LinkedListImpl<Booking> bookings, String title) {
         if (bookings.isEmpty()) {
             ConsoleUI.printHeader(title);
             ConsoleUI.printInfo("No records found.");
@@ -673,8 +933,8 @@ public class Main {
 
         ConsoleUI.printHeader(title);
 
-        int[] widths = {14, 16, 28, 28, 14, 16};
-        String[] headers = {"Booking ID", "Date", "Patient", "Doctor", "Time", "Status"};
+        int[] widths = {14, 16, 28, 28, 14, 16, 34};
+        String[] headers = {"Booking ID", "Date", "Patient", "Doctor", "Time", "Status", "Feedback"};
 
         System.out.print(ConsoleUI.BLUE + "┌");
         for (int i = 0; i < widths.length; i++) {
@@ -712,6 +972,11 @@ public class Main {
             System.out.printf(" %-" + (widths[3] - 2) + "s " + bg + "│" + ConsoleUI.RESET, formatDoctorName(b.getDoctor()));
             System.out.printf(" %-" + (widths[4] - 2) + "s " + bg + "│" + ConsoleUI.RESET, b.getTimeSlot());
             System.out.printf(" %s%-" + (widths[5] - 2) + "s%s " + bg + "│" + ConsoleUI.RESET, statusColor, b.getStatus(), ConsoleUI.RESET);
+            String feedback = (b.getFeedback() == null || b.getFeedback().isBlank()) ? "-" : b.getFeedback();
+            if (feedback.length() > widths[6] - 2) {
+                feedback = feedback.substring(0, widths[6] - 5) + "...";
+            }
+            System.out.printf(" %-" + (widths[6] - 2) + "s " + bg + "│" + ConsoleUI.RESET, feedback);
             System.out.println();
         }
 
