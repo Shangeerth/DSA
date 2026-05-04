@@ -1,14 +1,14 @@
-package xyz.hnd.dsa.app;
+package app;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import xyz.hnd.dsa.ds.ArrayStack;
-import xyz.hnd.dsa.graph.BellmanFord;
-import xyz.hnd.dsa.graph.Dijkstra;
-import xyz.hnd.dsa.graph.Graph;
-import xyz.hnd.dsa.model.*;
-import xyz.hnd.dsa.service.*;
+import ds.ArrayStack;
+import graph.BellmanFord;
+import graph.Dijkstra;
+import graph.Graph;
+import model.*;
+import service.*;
 
 public class Main {
 
@@ -40,7 +40,7 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    handlePatientLogin(db, appointmentService, authService, doctorService);
+                    handlePatientLogin(db, appointmentService, authService);
                     break;
                 case 2:
                     handleDoctorLogin(appointmentService, authService);
@@ -76,7 +76,7 @@ public class Main {
     }
 
     private static void handlePatientLogin(DB db, AppointmentService appointmentService,
-                                           AuthService authService, DoctorService doctorService) {
+                                           AuthService authService) {
         String id = ConsoleUI.readLine("Enter Patient ID: ");
         String email = ConsoleUI.readLine("Enter Email: ");
 
@@ -87,11 +87,11 @@ public class Main {
             return;
         }
         ConsoleUI.printSuccess("Login successful! Welcome back, " + patient.getName() + "!");
-        patientMenu(db, appointmentService, patient, doctorService);
+        patientMenu(db, appointmentService, patient);
     }
 
     private static void patientMenu(DB db, AppointmentService appointmentService,
-                                    Patient loggedInPatient, DoctorService doctorService) {
+                                    Patient loggedInPatient) {
         boolean back = false;
         while (!back) {
             ConsoleUI.printHeader("PATIENT PORTAL - " + loggedInPatient.getName());
@@ -107,7 +107,7 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    searchDoctorBySpecialization(db, doctorService);
+                    searchDoctorBySpecialization(db);
                     break;
                 case 2:
                     viewAllSchedulesTable(db.getSchedules());
@@ -135,7 +135,7 @@ public class Main {
         }
     }
 
-    private static void searchDoctorBySpecialization(DB db, DoctorService doctorService) {
+    private static void searchDoctorBySpecialization(DB db) {
         String spec = ConsoleUI.readLine("Enter specialization (e.g., Cardiologist): ");
         ConsoleUI.printInfo("Searching for " + spec + "...");
 
@@ -377,12 +377,12 @@ public class Main {
                     displayBookingTable(allBookings, "ALL APPOINTMENTS FOR " + formatDoctorName(loggedInDoctor));
                     break;
                 case 2:
-                    List<Booking> confirmed = filterBookingsByDoctorAndStatus(appointmentService.getBookingHistory(), 
+                    List<Booking> confirmed = filterBookingsByDoctorAndStatus(appointmentService.getBookingHistory(),
                             loggedInDoctor, "CONFIRMED");
                     displayBookingTable(confirmed, "CONFIRMED APPOINTMENTS FOR " + formatDoctorName(loggedInDoctor));
                     break;
                 case 3:
-                    List<Booking> waiting = filterBookingsByDoctorAndStatus(appointmentService.getBookingHistory(), 
+                    List<Booking> waiting = filterBookingsByDoctorAndStatus(appointmentService.getBookingHistory(),
                             loggedInDoctor, "WAITING");
                     displayBookingTable(waiting, "WAITING LIST FOR " + formatDoctorName(loggedInDoctor));
                     break;

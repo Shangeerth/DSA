@@ -1,8 +1,8 @@
-package xyz.hnd.dsa.service;
+package service;
 
-import xyz.hnd.dsa.model.Booking;
-import xyz.hnd.dsa.model.Doctor;
-import xyz.hnd.dsa.model.Schedule;
+import model.Booking;
+import model.Doctor;
+import model.Schedule;
 
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -11,7 +11,7 @@ import java.util.Map;
 
 public class ReportService {
 
-    private DB db;
+    private final DB db;
 
     public ReportService(DB db) {
         this.db = db;

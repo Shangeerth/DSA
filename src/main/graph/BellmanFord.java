@@ -1,6 +1,6 @@
-package xyz.hnd.dsa.graph;
+package graph;
 
-import xyz.hnd.dsa.app.ConsoleUI;
+import app.ConsoleUI;
 import java.util.*;
 
 public class BellmanFord {

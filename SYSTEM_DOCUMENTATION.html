@@ -365,20 +365,20 @@
                 This script compiles all Java files into the <code>out</code> folder and then starts the main class.
             </div>
             <p class="small">If you want to run it manually:</p>
-            <pre><code>javac -encoding UTF-8 -d out src\main\java\**\*.java
-java -cp out xyz.hnd.dsa.app.Main</code></pre>
+            <pre><code>javac -encoding UTF-8 -d out src\main\**\*.java
+java -cp out app.Main</code></pre>
         </section>
 
         <section id="structure" class="section">
             <h2>3. Folder Structure</h2>
             <p>Each folder has one job. This separation makes the code easier to read, test, and explain.</p>
             <div class="two-col">
-                <div class="folder-tree">src/main/java/xyz/hnd/dsa/app
+                <div class="folder-tree">src/main/app
 - Main.java
 - ConsoleUI.java
 - MenuRenderer.java
 
-src/main/java/xyz/hnd/dsa/model
+src/main/model
 - Person.java
 - Patient.java
 - Doctor.java
@@ -386,7 +386,7 @@ src/main/java/xyz/hnd/dsa/model
 - Schedule.java
 - MedicalHistory.java
 
-src/main/java/xyz/hnd/dsa/service
+src/main/service
 - DB.java
 - AuthService.java
 - AppointmentService.java
@@ -396,18 +396,18 @@ src/main/java/xyz/hnd/dsa/service
 - SortingService.java
 - ReportService.java
 
-src/main/java/xyz/hnd/dsa/ds
+src/main/ds
 - ArrayStack.java
 - LinkedQueue.java
 - PatientListADT.java
 - PatientListImpl.java
 
-src/main/java/xyz/hnd/dsa/graph
+src/main/graph
 - Graph.java
 - Dijkstra.java
 - BellmanFord.java
 
-src/main/java/xyz/hnd/dsa/util
+src/main/util
 - DateTimeParser.java
 - InputValidator.java</div>
                 <div class="card">

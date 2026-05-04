@@ -1,8 +1,8 @@
 # Doctor Channeling System - Build and Run Script
 
-$projectRoot = "C:\Users\shang\Downloads\DoctorChannelingSystem\DoctorChannelingSystem"
+$projectRoot = "C:\Users\shang\OneDrive - esoft.lk\DSA\DoctorChannelingSystem"
 $outDir = Join-Path $projectRoot "out"
-$srcDir = Join-Path $projectRoot "src\main\java"
+$srcDir = Join-Path $projectRoot "src\main"
 
 # Set location
 Set-Location $projectRoot
@@ -37,4 +37,4 @@ if ($LASTEXITCODE -eq 0) {
 
 # Run
 Write-Host "`nStarting application...`n" -ForegroundColor Green
-& java -cp $outDir xyz.hnd.dsa.app.Main
+& java -cp $outDir app.Main

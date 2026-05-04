@@ -1,0 +1,12 @@
+{
+  "java.project.sourcePaths": [
+    "src/main"
+  ],
+  "java.project.outputPath": "out",
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.import.maven.enabled": true,
+  "files.exclude": {
+    ".vscode/code-counter": true,
+    "out": true
+  }
+}

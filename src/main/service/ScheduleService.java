@@ -1,7 +1,7 @@
-package xyz.hnd.dsa.service;
+package service;
 
-import xyz.hnd.dsa.model.Doctor;
-import xyz.hnd.dsa.model.Schedule;
+import model.Doctor;
+import model.Schedule;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -10,8 +10,8 @@ import java.util.UUID;
 
 public class ScheduleService {
 
-    private DB db;
-    private Scanner sc = new Scanner(System.in);
+    private final DB db;
+    private final Scanner sc = new Scanner(System.in);
 
     public ScheduleService(DB db) {
         this.db = db;

@@ -1,4 +1,4 @@
-package xyz.hnd.dsa.graph;
+package graph;
 
 import java.util.*;
 
@@ -14,7 +14,7 @@ public class Graph {
         }
     }
 
-    private Map<String, List<Edge>> adjacencyList = new HashMap<>();
+    private final Map<String, List<Edge>> adjacencyList = new HashMap<>();
 
     public void addNode(String node) {
         adjacencyList.putIfAbsent(node, new ArrayList<>());

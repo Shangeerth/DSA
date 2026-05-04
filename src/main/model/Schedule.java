@@ -1,4 +1,4 @@
-package xyz.hnd.dsa.model;
+package model;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -6,11 +6,11 @@ import java.util.List;
 
 public class Schedule {
 
-    private String id;
-    private LocalDateTime scheduleTime; // Session start time
-    private Doctor doctor;
-    private int maxPatients;
-    private List<String> availableSlots; // Currently available slots
+    private final String id;
+    private final LocalDateTime scheduleTime; // Session start time
+    private final Doctor doctor;
+    private final int maxPatients;
+    private final List<String> availableSlots; // Currently available slots
 
     public Schedule(String id, LocalDateTime scheduleTime, Doctor doctor, int maxPatients) {
         this.id = id;

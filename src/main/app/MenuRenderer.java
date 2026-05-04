@@ -1,4 +1,4 @@
-package xyz.hnd.dsa.app;
+package app;
 
 public class MenuRenderer {
 

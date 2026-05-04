@@ -1,15 +1,15 @@
-package xyz.hnd.dsa.service;
+package service;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import xyz.hnd.dsa.model.Doctor;
+import model.Doctor;
 
 public class DoctorService {
 
-    private DB db;
-    private Scanner sc = new Scanner(System.in);
+    private final DB db;
+    private final Scanner sc = new Scanner(System.in);
 
     public DoctorService(DB db) {
         this.db = db;

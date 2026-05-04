@@ -1,10 +1,10 @@
-package xyz.hnd.dsa.model;
+package model;
 
 public class Booking {
 
-    private String bookingID;
-    private Patient patient;
-    private Doctor doctor;
+    private final String bookingID;
+    private final Patient patient;
+    private final Doctor doctor;
     private Schedule schedule;
     private String timeSlot;
     private String status; // CONFIRMED, WAITING, CANCELLED

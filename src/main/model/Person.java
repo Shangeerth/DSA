@@ -1,11 +1,11 @@
-package xyz.hnd.dsa.model;
+package model;
 
 public abstract class Person {
 
-    private String id;
-    private String name;
-    private String mobileNo;
-    private String emailID;
+    private final String id;
+    private final String name;
+    private final String mobileNo;
+    private final String emailID;
 
     public Person(String id, String name, String mobileNo, String emailID) {
         this.id = id;

@@ -1,8 +1,8 @@
-package xyz.hnd.dsa.ds;
+package ds;
 
 import java.time.format.DateTimeFormatter;
-import xyz.hnd.dsa.app.ConsoleUI;
-import xyz.hnd.dsa.model.Booking;
+import app.ConsoleUI;
+import model.Booking;
 
 public class LinkedQueue<T> {
 
@@ -91,7 +91,6 @@ public class LinkedQueue<T> {
     }
 
     // display for booking queue
-    @SuppressWarnings("unchecked")
     private void displayBookingQueue() {
         ConsoleUI.printHeader("WAITING LIST (Queue - Front to Rear)");
 
@@ -156,7 +155,7 @@ public class LinkedQueue<T> {
     }
 
     // avoid duplicate Dr. prefix
-    private String formatDoctorName(xyz.hnd.dsa.model.Doctor doctor) {
+    private String formatDoctorName(model.Doctor doctor) {
         if (doctor == null) return "Unknown Doctor";
         String name = doctor.getName();
         return name.startsWith("Dr. ") ? name : "Dr. " + name;

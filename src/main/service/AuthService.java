@@ -1,12 +1,12 @@
-package xyz.hnd.dsa.service;
+package service;
 
-import xyz.hnd.dsa.ds.ArrayStack;
-import xyz.hnd.dsa.model.Doctor;
-import xyz.hnd.dsa.model.Patient;
+import ds.ArrayStack;
+import model.Doctor;
+import model.Patient;
 
 public class AuthService {
 
-    private DB db;
+    private final DB db;
 
     // default admin account
     private static final String ADMIN_USER = "admin";

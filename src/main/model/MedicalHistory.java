@@ -1,10 +1,10 @@
-package xyz.hnd.dsa.model;
+package model;
 
 public class MedicalHistory {
 
-    private String condition;
-    private String diagnosisDate;
-    private String treatment;
+    private final String condition;
+    private final String diagnosisDate;
+    private final String treatment;
 
     public MedicalHistory(String condition, String diagnosisDate, String treatment) {
         this.condition = condition;

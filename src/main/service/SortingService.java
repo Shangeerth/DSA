@@ -1,6 +1,6 @@
-package xyz.hnd.dsa.service;
+package service;
 
-import xyz.hnd.dsa.model.Patient;
+import model.Patient;
 import java.util.ArrayList;
 import java.util.List;
 

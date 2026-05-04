@@ -1,4 +1,4 @@
-package xyz.hnd.dsa.model;
+package model;
 
 import java.util.ArrayList;
 import java.util.Collections;

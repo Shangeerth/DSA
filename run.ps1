@@ -1,7 +1,7 @@
 # Set project root
-$projectRoot = "C:\Users\shang\Downloads\DoctorChannelingSystem\DoctorChannelingSystem"
+$projectRoot = "C:\Users\shang\OneDrive - esoft.lk\DSA\DoctorChannelingSystem"
 $outDir = Join-Path $projectRoot "out"
-$srcDir = Join-Path $projectRoot "src\main\java"
+$srcDir = Join-Path $projectRoot "src\main"
 
 # Navigate to project
 Push-Location $projectRoot
@@ -47,7 +47,7 @@ if ($LASTEXITCODE -eq 0) {
 # Run the application
 Write-Host "`n`n🚀 Starting application..." -ForegroundColor Cyan
 Write-Host "Classpath: $outDir" -ForegroundColor Gray
-java -cp $outDir xyz.hnd.dsa.app.Main
+java -cp $outDir app.Main
 
 # Pop back to original directory
 Pop-Location

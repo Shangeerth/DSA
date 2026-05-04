@@ -1,16 +1,14 @@
-package xyz.hnd.dsa.service;
+package service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
-import xyz.hnd.dsa.app.ConsoleUI;
-import xyz.hnd.dsa.model.MedicalHistory;
-import xyz.hnd.dsa.model.Patient;
+import app.ConsoleUI;
+import model.MedicalHistory;
+import model.Patient;
 
 public class PatientService {
 
-    private DB db;
-    private Scanner sc = new Scanner(System.in);
+    private final DB db;
 
     public PatientService(DB db) {
         this.db = db;

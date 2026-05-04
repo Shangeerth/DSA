@@ -1,4 +1,4 @@
-package xyz.hnd.dsa.util;
+package util;
 
 import java.util.Scanner;
 

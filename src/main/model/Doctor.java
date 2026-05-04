@@ -1,15 +1,15 @@
-package xyz.hnd.dsa.model;
+package model;
 
 import java.time.LocalTime;
 import java.util.List;
 
 public class Doctor extends Person {
 
-    private String specialization;
-    private List<LocalTime> availableTimeSlots;
-    private double feePerConsultation;
-    private String userName;
-    private String password;
+    private final String specialization;
+    private final List<LocalTime> availableTimeSlots;
+    private final double feePerConsultation;
+    private final String userName;
+    private final String password;
 
     public Doctor(String id, String name, String specialization,
                   List<LocalTime> availableTimeSlots,

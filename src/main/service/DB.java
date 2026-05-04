@@ -1,17 +1,17 @@
-package xyz.hnd.dsa.service;
+package service;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import xyz.hnd.dsa.ds.ArrayStack;
-import xyz.hnd.dsa.model.*;
+import ds.ArrayStack;
+import model.*;
 
 public class DB {
 
-    private ArrayStack<Patient> patients; // top item is the newest patient
-    private List<Doctor> doctors = new ArrayList<>();
-    private List<Schedule> schedules = new ArrayList<>();
+    private final ArrayStack<Patient> patients; // top item is the newest patient
+    private final List<Doctor> doctors = new ArrayList<>();
+    private final List<Schedule> schedules = new ArrayList<>();
 
     public DB() {
         // initial stack capacity

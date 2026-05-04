@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Channeling System - Sorting Algorithms Guide</title>
+  <link rel="stylesheet" href="sorting-algorithms-guide.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>Sorting Algorithms Used in the System</h1>
+    <p>
+      Project: Doctor Channeling System<br />
+      Date: 2026-05-04
+    </p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Overview</h2>
+      <p>
+        This system uses two manual sorting algorithms for <strong>patients by age</strong>, and one
+        built-in Java sorting call for <strong>time-slot ordering</strong>.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Sorting Type</th>
+            <th>Purpose</th>
+            <th>File and Line</th>
+            <th>Time Complexity</th>
+            <th>Stable</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Bubble Sort</td>
+            <td>Sort patients by ascending age</td>
+            <td>src/main/service/SortingService.java (line 20)</td>
+            <td>O(n^2)</td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>Merge Sort</td>
+            <td>Sort patients by ascending age (faster for larger lists)</td>
+            <td>src/main/service/SortingService.java (line 42)</td>
+            <td>O(n log n)</td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>Java Built-in List Sort</td>
+            <td>Keep available time slots in sorted order</td>
+            <td>src/main/model/Schedule.java (line 61)</td>
+            <td>Depends on JDK implementation</td>
+            <td>Yes</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>1) Bubble Sort</h2>
+      <p>
+        Bubble Sort repeatedly compares adjacent patient ages and swaps them when they are in the wrong order.
+        In this implementation, an optimization is used: if no swap happens in a pass, the algorithm stops early.
+      </p>
+      <p class="meta">
+        Source location: src/main/service/SortingService.java, lines 20-39
+      </p>
+      <pre><code>public List&lt;Patient&gt; bubbleSortByAge(List&lt;Patient&gt; original) {
+    List&lt;Patient&gt; list = new ArrayList&lt;&gt;(original);
+    int n = list.size();
+    boolean swapped;
+    for (int i = 0; i &lt; n - 1; i++) {
+        swapped = false;
+        for (int j = 0; j &lt; n - i - 1; j++) {
+            if (list.get(j).getAge() &gt; list.get(j + 1).getAge()) {
+                Patient temp = list.get(j);
+                list.set(j, list.get(j + 1));
+                list.set(j + 1, temp);
+                swapped = true;
+            }
+        }
+        if (!swapped) {
+            break;
+        }
+    }
+    return list;
+}</code></pre>
+      <ul>
+        <li>Best case: O(n) when input is already sorted (due to the early break).</li>
+        <li>Average/Worst case: O(n^2).</li>
+        <li>Good for learning and small datasets.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2) Merge Sort</h2>
+      <p>
+        Merge Sort uses divide-and-conquer:
+      </p>
+      <ol>
+        <li>Split the list into two halves recursively.</li>
+        <li>Sort each half recursively.</li>
+        <li>Merge the two sorted halves into one sorted list.</li>
+      </ol>
+      <p class="meta">
+        Source location: src/main/service/SortingService.java, lines 42-97<br />
+        Main methods start at lines 42 (mergeSortByAge), 51 (mergeSort), and 59 (merge).
+      </p>
+      <pre><code>public List&lt;Patient&gt; mergeSortByAge(List&lt;Patient&gt; original) {
+    List&lt;Patient&gt; list = new ArrayList&lt;&gt;(original);
+    if (list.size() &lt;= 1) {
+        return list;
+    }
+    mergeSort(list, 0, list.size() - 1);
+    return list;
+}
+
+private void mergeSort(List&lt;Patient&gt; list, int left, int right) {
+    if (left &gt;= right) return;
+    int mid = left + (right - left) / 2;
+    mergeSort(list, left, mid);
+    mergeSort(list, mid + 1, right);
+    merge(list, left, mid, right);
+}
+
+private void merge(List&lt;Patient&gt; list, int left, int mid, int right) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+
+    List&lt;Patient&gt; L = new ArrayList&lt;&gt;(n1);
+    List&lt;Patient&gt; R = new ArrayList&lt;&gt;(n2);
+
+    for (int i = 0; i &lt; n1; i++) {
+        L.add(list.get(left + i));
+    }
+    for (int j = 0; j &lt; n2; j++) {
+        R.add(list.get(mid + 1 + j));
+    }
+
+    int i = 0, j = 0;
+    int k = left;
+
+    while (i &lt; n1 &amp;&amp; j &lt; n2) {
+        if (L.get(i).getAge() &lt;= R.get(j).getAge()) {
+            list.set(k, L.get(i));
+            i++;
+        } else {
+            list.set(k, R.get(j));
+            j++;
+        }
+        k++;
+    }
+
+    while (i &lt; n1) {
+        list.set(k, L.get(i));
+        i++;
+        k++;
+    }
+
+    while (j &lt; n2) {
+        list.set(k, R.get(j));
+        j++;
+        k++;
+    }
+}</code></pre>
+      <ul>
+        <li>Time complexity is O(n log n) in best, average, and worst cases.</li>
+        <li>Uses extra memory for temporary lists during merge.</li>
+        <li>Better than Bubble Sort when patient list grows.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3) Built-in Java Sort in Schedule</h2>
+      <p>
+        When a time slot is re-added to the schedule, the list is sorted lexicographically so slots remain in order.
+      </p>
+      <p class="meta">
+        Source location: src/main/model/Schedule.java, lines 58-62 (sort at line 61)
+      </p>
+      <pre><code>public void addSlot(String timeSlot) {
+    if (!availableSlots.contains(timeSlot)) {
+        availableSlots.add(timeSlot);
+        availableSlots.sort(String::compareTo);
+    }
+}</code></pre>
+      <p>
+        Because times are stored in a comparable string format (for example, HH:mm), this keeps slots ordered correctly.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Where Algorithm Selection Happens</h2>
+      <p>
+        The admin menu asks the user to choose Bubble Sort or Merge Sort, then calls the selected method.
+      </p>
+      <p class="meta">
+        Source location: src/main/app/Main.java, lines 466-473
+      </p>
+      <pre><code>System.out.println("\nChoose sorting algorithm:");
+MenuRenderer.printOption(1, "Bubble Sort");
+MenuRenderer.printOption(2, "Merge Sort");
+int sortChoice = ConsoleUI.readInt("Enter choice: ");
+List&lt;Patient&gt; patientsForSorting = stackToList(db.getPatientStack());
+List&lt;Patient&gt; sorted = sortChoice == 1
+        ? sortingService.bubbleSortByAge(patientsForSorting)
+        : sortingService.mergeSortByAge(patientsForSorting);</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Summary</h2>
+      <ul>
+        <li>Manual algorithms implemented: Bubble Sort and Merge Sort.</li>
+        <li>Built-in sorting usage: availableSlots.sort(String::compareTo).</li>
+        <li>Sorting feature is exposed in Admin Menu option "Sort Patients by Age".</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

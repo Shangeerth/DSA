@@ -1,12 +1,12 @@
-package xyz.hnd.dsa.ds;
+package ds;
 
-import xyz.hnd.dsa.model.Patient;
+import model.Patient;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PatientListImpl implements PatientListADT {
 
-    private List<Patient> storage;
+    private final List<Patient> storage;
 
     public PatientListImpl() {
         this.storage = new ArrayList<>();

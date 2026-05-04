@@ -1,24 +1,24 @@
-package xyz.hnd.dsa.service;
+package service;
 
-import xyz.hnd.dsa.ds.ArrayStack;
-import xyz.hnd.dsa.ds.LinkedQueue;
-import xyz.hnd.dsa.model.Booking;
-import xyz.hnd.dsa.model.Doctor;
-import xyz.hnd.dsa.model.Patient;
-import xyz.hnd.dsa.model.Schedule;
-import xyz.hnd.dsa.app.ConsoleUI;
+import ds.ArrayStack;
+import ds.LinkedQueue;
+import model.Booking;
+import model.Doctor;
+import model.Patient;
+import model.Schedule;
+import app.ConsoleUI;
 
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class AppointmentService {
 
-    private DB db;
-    private List<Booking> bookingHistory = new ArrayList<>();
+    private final DB db;
+    private final List<Booking> bookingHistory = new ArrayList<>();
 
     private Schedule currentSchedule;
     private ArrayStack<Booking> confirmedStack;
-    private PendingQueueList pendingQueues = new PendingQueueList();
+    private final PendingQueueList pendingQueues = new PendingQueueList();
 
     public AppointmentService(DB db) {
         this.db = db;

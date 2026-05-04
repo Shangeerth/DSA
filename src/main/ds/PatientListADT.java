@@ -1,6 +1,6 @@
-package xyz.hnd.dsa.ds;
+package ds;
 
-import xyz.hnd.dsa.model.Patient;
+import model.Patient;
 
 public interface PatientListADT {
 
